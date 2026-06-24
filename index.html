@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escape Room - Código 4: Presión</title>
+    <style>
+        :root {
+            /* Paleta cromática exacta adaptada al Código 4 (Azul/Cian) */
+            --bg-dark-space: #020712;
+            --panel-blue: #0b1a30;
+            --panel-hover: #122b47;
+            
+            /* Identidad por Código (Mapa) */
+            --c1-blue: #00a2ff;
+            --c4-cyan: #06b6d4;
+            --neon-glow: rgba(0, 162, 255, 0.4);
+            --text-white: #ffffff;
+            --text-cyan: #4bc5ff;
+            --text-muted: #64748b;
+            --warning-orange: #f97316;
+            --c2-green: #22c55e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-dark-space);
+            /* Degradado radial simulando la curvatura planetaria de la imagen */
+            background-image: 
+                radial-gradient(circle at 100% 50%, rgba(0, 162, 255, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 50% -20%, #031226 0%, transparent 70%);
+            color: var(--text-white);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+            overflow: hidden;
+        }
+
+        /* Estructura del Contenedor con Cortes Hexagonales */
+        .hud-frame {
+            width: 100%;
+            max-width: 880px;
+            height: 560px;
+            background: rgba(11, 26, 48, 0.75);
+            border: 2px solid var(--c1-blue);
+            box-shadow: 0 0 25px var(--neon-glow), inset 0 0 15px rgba(0, 162, 255, 0.1);
+            padding: 25px 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            clip-path: polygon(25px 0%, calc(100% - 25px) 0%, 100% 25px, 100% calc(100% - 25px), calc(100% - 25px) 100%, 25px 100%, 0% calc(100% - 25px), 0% 25px);
+        }
+
+        .hud-frame::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 30px; right: 30px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--text-cyan), transparent);
+        }
+
+        /* Encabezado Superior */
+        .hud-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(0, 162, 255, 0.2);
+            padding-bottom: 10px;
+        }
+
+        .hud-title {
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hud-title .arrows {
+            color: var(--text-cyan);
+            font-weight: bold;
+            letter-spacing: -2px;
+        }
+
+        .badge-code {
+            font-family: monospace;
+            font-size: 11px;
+            font-weight: bold;
+            color: var(--text-white);
+            background: var(--c1-blue);
+            padding: 4px 12px;
+            border-radius: 4px;
+            box-shadow: 0 0 10px var(--neon-glow);
+        }
+
+        /* Barra de Progreso */
+        .progress-box {
+            width: 100%;
+            margin: 10px 0;
+            display: none;
+        }
+
+        .progress-lbl {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--text-cyan);
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 162, 255, 0.2);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--c1-blue), var(--text-cyan));
+            box-shadow: 0 0 8px var(--text-cyan);
+            transition: width 0.3s ease;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .screen.active {
+            display: flex;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .welcome-center {
+            text-align: center;
+            max-width: 740px;
+            margin: 0 auto;
+        }
+
+        .welcome-center h2 {
+            font-size: 16px;
+            color: var(--text-cyan);
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .welcome-center p {
+            font-size: 14px;
+            line-height: 1.5;
+            color: #cbd5e1;
+            margin-bottom: 15px;
+        }
+
+        .aura-hud-card {
+            background: rgba(0, 162, 255, 0.03);
+            border: 1px dashed var(--c1-blue);
+            border-radius: 6px;
+            padding: 12px 16px;
+            text-align: left;
+            margin-top: 10px;
+        }
+
+        .aura-hud-card strong {
+            color: var(--text-cyan);
+            font-size: 11px;
+            display: block;
+            margin-bottom: 3px;
+            letter-spacing: 0.5px;
+        }
+
+        .aura-hud-card p {
+            font-size: 13px;
+            font-style: italic;
+            color: #94a3b8;
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        .label-sub-test {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        .question-hud-text {
+            font-size: 15.5px;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 16px;
+        }
+
+        .grid-options-hud {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            list-style: none;
+        }
+
+        @media (max-width: 640px) {
+            .grid-options-hud { grid-template-columns: 1fr; gap: 8px; }
+            .hud-frame { height: auto; min-height: 540px; clip-path: none; border-radius: 12px; }
+            .end-game-grid { grid-template-columns: 1fr !important; }
+        }
+
+        .opt-hud-btn {
+            background: rgba(11, 26, 48, 0.6);
+            border: 1px solid rgba(0, 162, 255, 0.3);
+            border-radius: 6px;
+            padding: 14px 16px;
+            color: var(--text-white);
+            font-size: 13.5px;
+            line-height: 1.3;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+        }
+
+        .opt-hud-btn:hover:not(.disabled) {
+            background: var(--panel-hover);
+            border-color: var(--text-cyan);
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.15);
+        }
+
+        .opt-hud-btn.correct {
+            background: rgba(34, 197, 94, 0.12) !important;
+            border-color: var(--c2-green) !important;
+            box-shadow: 0 0 10px rgba(34, 197, 94, 0.2);
+        }
+
+        .opt-hud-btn.incorrect {
+            background: rgba(249, 115, 22, 0.12) !important;
+            border-color: var(--warning-orange) !important;
+        }
+
+        .opt-hud-btn.disabled { cursor: not-allowed; opacity: 0.5; }
+
+        .msg-hud-panel {
+            margin-top: 14px;
+            border-radius: 6px;
+            padding: 10px 14px;
+            font-size: 13px;
+            line-height: 1.4;
+            display: none;
+        }
+
+        .msg-hud-panel.orange-alert {
+            background: rgba(249, 115, 22, 0.04);
+            border-left: 3px solid var(--warning-orange);
+            color: #ffedd5;
+        }
+
+        .msg-hud-panel.green-alert {
+            background: rgba(34, 197, 94, 0.04);
+            border-left: 3px solid var(--c2-green);
+            color: #f0fdf4;
+        }
+
+        .log-tag {
+            margin-top: 5px;
+            font-family: monospace;
+            font-size: 11px;
+            color: var(--text-cyan);
+            display: block;
+        }
+
+        .math-line {
+            font-family: monospace;
+            background: #030a16;
+            padding: 3px 10px;
+            border-radius: 4px;
+            display: inline-block;
+            margin: 4px 0;
+            border: 1px solid rgba(0, 162, 255, 0.1);
+        }
+
+        .end-game-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 15px;
+            text-align: left;
+            margin: 8px 0;
+        }
+
+        .end-panel-box {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(0, 162, 255, 0.15);
+            border-radius: 6px;
+            padding: 12px;
+        }
+
+        .end-panel-box h3 {
+            font-size: 12.5px;
+            text-transform: uppercase;
+            color: var(--text-cyan);
+            margin-bottom: 5px;
+            letter-spacing: 0.5px;
+        }
+
+        .end-panel-box p, .end-panel-box ul {
+            font-size: 12.5px;
+            line-height: 1.4;
+            color: #cbd5e1;
+        }
+
+        .end-panel-box ul li::before {
+            content: '▪ ';
+            color: var(--text-cyan);
+        }
+
+        .terminal-box {
+            background: #02050b;
+            border: 1px solid rgba(0, 162, 255, 0.2);
+            border-radius: 4px;
+            padding: 8px;
+            font-family: monospace;
+            font-size: 11px;
+            color: #94a3b8;
+            line-height: 1.4;
+        }
+
+        .footer-hud {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            border-top: 1px solid rgba(0, 162, 255, 0.2);
+            padding-top: 12px;
+            margin-top: 5px;
+        }
+
+        .btn-action-hud {
+            background: var(--c1-blue);
+            color: #ffffff;
+            border: none;
+            padding: 12px 35px;
+            font-size: 13px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 0 10px var(--neon-glow);
+            transition: all 0.2s;
+        }
+
+        .btn-action-hud:hover {
+            background: var(--text-cyan);
+            box-shadow: 0 0 15px var(--text-cyan);
+        }
+
+        .btn-hud-forward {
+            background: var(--c2-green);
+            box-shadow: 0 0 10px rgba(34, 197, 94, 0.2);
+            display: none;
+        }
+        .btn-hud-forward:hover { background: #16a34a; box-shadow: 0 0 15px var(--c2-green); }
+    </style>
+</head>
+<body>
+
+    <div class="hud-frame">
+        <div class="hud-corner top-left"></div>
+        <div class="hud-corner top-right"></div>
+        <div class="hud-corner bottom-left"></div>
+        <div class="hud-corner bottom-right"></div>
+
+        <div class="hud-header">
+            <div class="hud-title">
+                <span class="arrows">&gt;&gt;&gt;</span> <span>CÓDIGO 4: PRESIÓN</span>
+            </div>
+            <div class="badge-code">RCL-04</div>
+        </div>
+
+        <div class="progress-box" id="progress-hud-area">
+            <div class="progress-lbl" id="progress-hud-lbl">Prueba 1 de 5</div>
+            <div class="progress-track">
+                <div class="progress-bar-fill" id="progress-hud-fill"></div>
+            </div>
+        </div>
+
+        <div id="screen-welcome" class="screen active">
+            <div class="welcome-center">
+                <h2>Controlar la energía antes del despegue</h2>
+                <p>
+                    CAOS-0 bloqueó el sistema de presión del laboratorio. Para liberar el acceso al agua, la bomba y los instrumentos de medición, la tripulación deberá demostrar que sabe preparar una prueba controlada.
+                </p>
+                <p>
+                    La presión puede mejorar el lanzamiento, pero también puede aumentar el riesgo si no se mide, no se registra o se usa sin autorización.
+                </p>
+                <div class="aura-hud-card">
+                    <strong>▲ TRANSMISIÓN ENTRANTE // IA AURA:</strong>
+                    <p>“Tripulación, la presión no es fuerza bruta. Es energía bajo control. Antes de bombear, deben saber qué van a cambiar, qué van a medir y qué condiciones deben mantener seguras.”</p>
+                </div>
+            </div>
+            <div class="footer-hud">
+                <button class="btn-action-hud" onclick="startEscapeRoomCode()">Iniciar código</button>
+            </div>
+        </div>
+
+        <div id="dynamic-hud-quiz" style="flex-grow: 1; display: none; flex-direction: column; justify-content: center;"></div>
+
+        <div id="screen-complete" class="screen">
+            <div class="welcome-center" style="max-width: 100%; margin-bottom: auto; padding-top: 10px;">
+                <h2 style="color: var(--text-cyan); font-size: 18px; margin-bottom: 4px;">🔓 CÓDIGO DE PRESIÓN SUPERADO</h2>
+                <p style="font-size: 13.5px; margin-bottom: 10px; color: #94a3b8;">La tripulación demostró que la presión debe aplicarse como parte de una prueba controlada: con variables claras, datos registrados, comparación de resultados y criterios de seguridad.</p>
+                
+                <div class="end-game-grid">
+                    <div class="end-panel-box">
+                        <h3>📦 Recurso Desbloqueado: Agua, Bomba y Medición</h3>
+                        <p style="margin-bottom: 4px; font-weight: bold; color: var(--text-cyan);">Reclamar con el instructor:</p>
+                        <ul>
+                            <li>Acceso controlado a agua.</li>
+                            <li>Acceso a bomba o sistema de presión.</li>
+                            <li>Vaso medidor o recipiente marcado.</li>
+                            <li>Tarjeta impresa de registro de prueba.</li>
+                        </ul>
+                    </div>
+                    <div class="end-panel-box">
+                        <h3>🚀 Reto Posterior</h3>
+                        <p>Prepara una prueba controlada. Antes de lanzar, registren la cantidad de agua, el nivel de presión autorizado, el número de bombeos, la variable que cambiarán, las variables que mantendrán iguales y la señal de seguridad a revisar. La presión solo se aplica bajo autorización del instructor.</p>
+                    </div>
+                </div>
+
+                <div class="end-panel-box" style="text-align: left; margin-bottom: 12px;">
+                    <h3>📓 Registro en Bitácora</h3>
+                    <div class="terminal-box">
+                        Control de Variables y Seguridad:<br>
+                        Cantidad de agua: ____ mL | Nivel de presión autorizado: ____<br>
+                        Número de bombeos: ____ | Variable que cambiaremos: ____<br>
+                        Variables que mantendremos iguales: ____ | Resultado esperado: ____<br>
+                        Señal de seguridad a revisar: ____
+                    </div>
+                </div>
+                
+                <p style="font-size: 13px; font-weight: bold; color: var(--text-cyan); text-align: center;">
+                    🚀 Código superado. Reclamen el recurso con el instructor y continúen en el mapa del escape room.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const dataset = [
+            {
+                sub: "Prueba 1: Variables de la prueba",
+                q: "Una tripulación quiere saber si aumentar la presión mejora el vuelo del cohete. Para hacer una comparación justa, decide mantener igual la cantidad de agua, la misma botella, la misma base y el mismo ángulo de lanzamiento. ¿Qué variable está cambiando principalmente?",
+                opts: [
+                    { text: "A. La variable independiente: presión aplicada.", ok: true },
+                    { text: "B. La variable dependiente: color del cohete.", ok: false },
+                    { text: "C. La variable controlada: nombre del equipo.", ok: false },
+                    { text: "D. La variable de seguridad: decoración de la botella.", ok: false }
+                ],
+                hint: "La variable independiente es la que el equipo decide cambiar para observar qué efecto produce.",
+                explain: "En esta prueba, la presión es la variable que se modifica intencionalmente. La distancia, estabilidad o altura del vuelo serían resultados observados. Las demás condiciones deben mantenerse iguales para comparar mejor.",
+                log: "Variable que vamos a cambiar: ____ | Variables que mantendremos iguales: ____"
+            },
+            {
+                sub: "Prueba 2: Cálculo de bombeos",
+                q: "El instructor define una escala de presión segura: Nivel 1 = 8 bombeos, Nivel 2 = 16 bombeos, Nivel 3 = 24 bombeos, Nivel 4 = 32 bombeos. Una tripulación hizo la primera prueba en Nivel 2 y la segunda prueba en Nivel 3. ¿Cuántos bombeos adicionales se aplicaron en la segunda prueba?",
+                opts: [
+                    { text: "A. 4 bombeos.", ok: false },
+                    { text: "B. 8 bombeos.", ok: true },
+                    { text: "C. 16 bombeos.", ok: false },
+                    { text: "D. 24 bombeos.", ok: false }
+                ],
+                hint: "Primero identifica cuántos bombeos tiene cada nivel. Luego resta.",
+                explain: "Pasar de Nivel 2 a Nivel 3 significa pasar de 16 a 24 bombeos. La diferencia es de 8 bombeos adicionales.",
+                math: "Nivel 2 = 16 bombeos  ||  Nivel 3 = 24 bombeos  ||  24 - 16 = 8 bombeos adicionales",
+                log: "Nivel autorizado: ____ | Número de bombeos: ____ | Responsable de contar bombeos: ____"
+            },
+            {
+                sub: "Prueba 3: Interpretación de datos",
+                q: "Una tripulación registró estos resultados: Prueba 1: 200 mL de agua, presión Nivel 2, vuelo estable, distancia 6 m. Prueba 2: 200 mL de agua, presión Nivel 3, vuelo inestable, distancia 4 m. ¿Cuál conclusión es más adecuada?",
+                opts: [
+                    { text: "A. Aumentar la presión siempre mejora el vuelo.", ok: false },
+                    { text: "B. En este caso, aumentar la presión no mejoró el resultado y pudo afectar la estabilidad.", ok: true },
+                    { text: "C. La presión no tiene ninguna relación con el vuelo.", ok: false },
+                    { text: "D. El registro no sirve porque solo importa que el cohete despegue.", ok: false }
+                ],
+                hint: "Comparen qué cambió y qué pasó con la estabilidad y la distancia.",
+                explain: "La cantidad de agua fue la misma, pero la presión aumentó. El resultado no mejoró: el vuelo fue inestable y la distancia disminuyó. Esto indica que más presión no siempre significa mejor desempeño.",
+                log: "¿Qué aprendimos al comparar las dos pruebas?"
+            },
+            {
+                sub: "Prueba 4: Decisión para la siguiente prueba",
+                q: "Después de las dos pruebas anteriores, el equipo quiere hacer una tercera prueba. Su objetivo es mejorar la distancia sin perder estabilidad. ¿Cuál sería la decisión más técnica?",
+                opts: [
+                    { text: "A. Subir directamente a Nivel 4 para tener más fuerza.", ok: false },
+                    { text: "B. Volver a Nivel 2 o ajustar el diseño antes de aumentar la presión.", ok: true },
+                    { text: "C. Cambiar presión, agua, aletas y ángulo al mismo tiempo.", ok: false },
+                    { text: "D. Lanzar sin registrar datos para ahorrar tiempo.", ok: false }
+                ],
+                hint: "Si el vuelo se volvió inestable al subir presión, no conviene seguir aumentando sin corregir la causa.",
+                explain: "Cuando una prueba muestra inestabilidad, la decisión técnica no es aumentar presión sin control. Conviene volver a una condición más estable o revisar el diseño antes de probar más energía.",
+                log: "¿Qué ajustaríamos antes de aumentar la presión?"
+            },
+            {
+                sub: "Prueba 5: Seguridad de presión",
+                q: "Durante la preparación, el equipo observa que la botella empieza a deformarse ligeramente mientras se bombea aire. ¿Qué debe hacer?",
+                opts: [
+                    { text: "A. Continuar bombeando para completar el nivel de presión.", ok: false },
+                    { text: "B. Detener la prueba, alejarse and avisar al instructor.", ok: true },
+                    { text: "C. Lanzar rápido antes de que la botella pierda presión.", ok: false },
+                    { text: "D. Acercarse todos para mirar mejor la deformación.", ok: false }
+                ],
+                hint: "Una deformación no es un dato normal de avance; es una señal de alerta.",
+                explain: "Si la botella se deforma, puede existir riesgo de falla. La prueba debe detenerse y el instructor debe revisar el sistema antes de continuar.",
+                log: "¿Qué señales indican que debemos detener una prueba?"
+            }
+        ];
+
+        let indexPointer = 0;
+
+        function startEscapeRoomCode() {
+            document.getElementById('screen-welcome').classList.remove('active');
+            document.getElementById('screen-welcome').style.display = 'none';
+            
+            const quizContainer = document.getElementById('dynamic-hud-quiz');
+            quizContainer.style.display = 'flex';
+            
+            document.getElementById('progress-hud-area').style.display = 'block';
+            buildHudDom();
+            showHudStage(0);
+        }
+
+        function buildHudDom() {
+            const container = document.getElementById('dynamic-hud-quiz');
+            container.innerHTML = '';
+
+            dataset.forEach((step, idx) => {
+                const screen = document.createElement('div');
+                screen.className = 'screen';
+                screen.id = `hud-stage-${idx}`;
+
+                let optionsLayout = '';
+                step.opts.forEach((opt, oIdx) => {
+                    optionsLayout += `
+                        <button class="opt-hud-btn" id="btn-hud-opt-${idx}-${oIdx}" onclick="validateHudResponse(${idx}, ${oIdx}, ${opt.ok})">
+                            ${opt.text}
+                        </button>
+                    `;
+                });
+
+                let mathMarkup = step.math ? `<div class="math-line">${step.math}</div>` : '';
+
+                screen.innerHTML = `
+                    <div class="label-sub-test">${step.sub}</div>
+                    <p class="question-hud-text">${step.q}</p>
+                    <div class="grid-options-hud">${optionsLayout}</div>
+                    
+                    <div class="msg-hud-panel orange-alert" id="hint-panel-${idx}">
+                        ⚠️ <strong>ALERTA // PISTA DE SISTEMA:</strong> ${step.hint}
+                    </div>
+                    
+                    <div class="msg-hud-panel green-alert" id="success-panel-${idx}">
+                        📡 <strong>TELEMÁTRICA VERIFICADA:</strong> ${step.explain}
+                        <br>${mathMarkup}
+                        <span class="log-tag">✏️ ACCIÓN EN BITÁCORA: ${step.log}</span>
+                    </div>
+
+                    <div class="footer-hud" style="border:none; padding:0; margin-top:15px;">
+                        <button class="btn-action-hud btn-hud-forward" id="btn-next-${idx}" onclick="moveNextHudStage()">Continuar</button>
+                    </div>
+                `;
+                container.appendChild(screen);
+            });
+        }
+
+        function showHudStage(idx) {
+            indexPointer = idx;
+            document.getElementById('progress-hud-lbl').innerText = `Prueba ${idx + 1} de ${dataset.length}`;
+            
+            const fill = document.getElementById('progress-hud-fill');
+            const percent = ((idx + 1) / dataset.length) * 100;
+            fill.style.width = `${percent}%`;
+
+            document.getElementById(`hud-stage-${idx}`).classList.add('active');
+        }
+
+        function validateHudResponse(stageIdx, optIdx, isValid) {
+            const hintPanel = document.getElementById('hint-panel-' + stageIdx);
+            const successPanel = document.getElementById('success-panel-' + stageIdx);
+            const nextBtn = document.getElementById('btn-next-' + stageIdx);
+            const group = document.querySelectorAll('#hud-stage-' + stageIdx + ' .opt-hud-btn');
+
+            if (isValid) {
+                hintPanel.style.display = 'none';
+                successPanel.style.display = 'block';
+                nextBtn.style.display = 'inline-block';
+
+                group.forEach((btn, id) => {
+                    btn.classList.add('disabled');
+                    if (id === optIdx) btn.classList.add('correct');
+                    else btn.classList.remove('incorrect');
+                });
+            } else {
+                successPanel.style.display = 'none';
+                hintPanel.style.display = 'block';
+                
+                group.forEach((btn, id) => {
+                    if (id === optIdx) btn.classList.add('incorrect');
+                });
+            }
+        }
+
+        function moveNextHudStage() {
+            document.getElementById('hud-stage-' + indexPointer).classList.remove('active');
+            let nextIndex = indexPointer + 1;
+
+            if (nextIndex < dataset.length) {
+                showHudStage(nextIndex);
+            } else {
+                showHudCompleteScreen();
+            }
+        }
+
+        function showHudCompleteScreen() {
+            document.getElementById('dynamic-hud-quiz').style.display = 'none';
+            document.getElementById('progress-hud-area').style.display = 'none';
+            document.getElementById('screen-complete').classList.add('active');
+        }
+    </script>
+</body>
+</html>
